@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(import.meta.dirname, "../.env"), quiet: true });
 
 export const PORT = process.env.PORT || 5000;
 export const MONGO_URI = process.env.MONGO_URI || "";
+export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || ""; // empty = Google sign-in is off
 export const JWT_SECRET = process.env.JWT_SECRET || "";
 
 // "https://a.com/, http://b.com" -> ["https://a.com", "http://b.com"]
