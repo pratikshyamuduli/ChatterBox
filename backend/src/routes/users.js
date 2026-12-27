@@ -1,14 +1,25 @@
 import { Router } from "express";
-import { optionalAuth } from "../auth.js";
+import { optionalAuth, requireAuth } from "../auth.js";
 import { HttpError } from "../errors.js";
 import { Post, User } from "../models.js";
 import { getUserPosts, toClientPost } from "../postQueries.js";
-import { checkIdParam, readId } from "../validate.js";
+import { checkIdParam, readId, readText } from "../validate.js";
 
 const USER_GONE = "This user does not exist";
 
 export const usersRouter = Router();
 usersRouter.param("id", checkIdParam);
+
+// Find people to chat with: GET /api/users?search=may
+usersRouter.get("/", requireAuth, async (req, res) => {
+  const search = readText(req.query.search, { max: 20, label: "Search" }).toLowerCase();
+  if (!search) return res.json({ users: [] });
+  // Escape special characters, so the text is matched as it is and not run as a pattern.
+  const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const users = await User.find({ username: pattern, _id: { $ne: req.me._id } })
+    .select("username").sort({ username: 1 }).limit(20).lean();
+  res.json({ users });
+});
 
 usersRouter.get("/:id", async (req, res) => {
   const [user, postCount] = await Promise.all([

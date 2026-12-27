@@ -5,10 +5,10 @@ import { User } from "./models.js";
 
 export const createToken = (user) => jwt.sign({ sub: String(user._id) }, JWT_SECRET, { expiresIn: "7d" });
 
-// Returns the logged-in user, or null if the token is missing, fake or expired.
-async function findUser(req) {
-  const [type, token] = (req.headers.authorization || "").split(" ");
-  if (type !== "Bearer" || !token) return null;
+// Returns the token's owner, or null if the token is missing, fake or expired.
+// Used for normal requests and for Socket.IO connections.
+export async function findUserByToken(token) {
+  if (typeof token !== "string" || !token) return null;
 
   let payload;
   try {
@@ -18,6 +18,11 @@ async function findUser(req) {
   }
   // Load the user every time, so a token stops working if the account is gone.
   return User.findById(payload.sub).select("username email createdAt").lean();
+}
+
+function findUser(req) {
+  const [type, token] = (req.headers.authorization || "").split(" ");
+  return type === "Bearer" ? findUserByToken(token) : null;
 }
 
 export async function requireAuth(req, res, next) {
