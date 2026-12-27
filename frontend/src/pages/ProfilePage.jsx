@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Skeleton, Stack, Typography } from "@mui/material";
+import ChatIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import LogoutIcon from "@mui/icons-material/LogoutRounded";
+import { useNavigate } from "react-router-dom";
 import { api, getErrorMessage } from "../api/client.js";
 import Message from "../components/Message.jsx";
 import PostList from "../components/PostList.jsx";
 import UserAvatar from "../components/UserAvatar.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth, useRequireLogin } from "../context/AuthContext.jsx";
 import { usePosts } from "../hooks/usePosts.js";
 import { countLabel } from "../utils/format.js";
 
-function ProfileHeader({ profile, isMe, onLogout }) {
+function ProfileHeader({ profile, isMe, onLogout, onMessage }) {
   const joined = new Date(profile.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" });
   return (
     <Card sx={{ p: 2, mb: 1.5 }}>
@@ -21,6 +23,11 @@ function ProfileHeader({ profile, isMe, onLogout }) {
           <Typography variant="body2" sx={{ fontWeight: 700 }}>{countLabel(profile.postCount, "post")}</Typography>
         </Stack>
       </Stack>
+      {!isMe && (
+        <Button fullWidth variant="contained" startIcon={<ChatIcon />} onClick={onMessage} sx={{ mt: 2 }}>
+          Message
+        </Button>
+      )}
       {isMe && (
         <Button fullWidth variant="outlined" color="inherit" startIcon={<LogoutIcon />} onClick={onLogout} sx={{ mt: 2, borderColor: "divider" }}>
           Log out
@@ -32,6 +39,8 @@ function ProfileHeader({ profile, isMe, onLogout }) {
 
 export default function ProfilePage({ userId }) {
   const { user, logout } = useAuth();
+  const requireLogin = useRequireLogin();
+  const navigate = useNavigate();
   const isMe = user?._id === userId;
   const list = usePosts(`/users/${userId}/posts`);
   const [profile, setProfile] = useState(null);
@@ -57,7 +66,7 @@ export default function ProfilePage({ userId }) {
   return (
     <>
       {profile ? (
-        <ProfileHeader profile={profile} isMe={isMe} onLogout={logout} />
+        <ProfileHeader profile={profile} isMe={isMe} onLogout={logout} onMessage={() => requireLogin() && navigate(`/chat/${userId}`)} />
       ) : (
         <Skeleton variant="rounded" height={98} sx={{ mb: 1.5, borderRadius: "16px" }} />
       )}
