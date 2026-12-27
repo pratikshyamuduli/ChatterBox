@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from "react";
 import { io } from "socket.io-client";
+import { mergeAvatars } from "../api/avatars.js";
 import { api, expireSession, getAuthToken, getErrorMessage, SERVER_URL } from "../api/client.js";
 import { newMessageId, previewText } from "../utils/chat.js";
 import { useAuth } from "./AuthContext.jsx";
@@ -172,9 +173,10 @@ export function ChatProvider({ children }) {
       else if (!socket.active) retryTimer = setTimeout(() => socket.connect(), 3000);
     });
 
-    socket.on("message", ({ peer, message }) =>
-      dispatch({ type: "saved", id: peer._id, peer, message, isMine: message.from === myId })
-    );
+    socket.on("message", ({ peer, message }) => {
+      mergeAvatars({ [peer._id]: peer.avatarUrl ?? "" });
+      dispatch({ type: "saved", id: peer._id, peer, message, isMine: message.from === myId });
+    });
     socket.on("messageChanged", ({ peer, message, wasUnread }) =>
       dispatch({ type: "changed", id: peer._id, message, wasUnread })
     );

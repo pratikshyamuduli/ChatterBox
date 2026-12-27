@@ -23,7 +23,7 @@ function Comment({ comment }) {
       animate={{ opacity: comment.isSending ? 0.6 : 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <UserAvatar username={comment.username} size={36} />
+      <UserAvatar userId={comment.user} username={comment.username} size={36} />
       <Box sx={{ minWidth: 0 }}>
         <Typography variant="body2" sx={{ fontWeight: 700 }}>
           {comment.username}{" "}
@@ -67,6 +67,7 @@ function Comments({ post, updatePost }) {
 
     const draft = {
       _id: `draft-${Date.now()}`,
+      user: user._id,
       username: user.username,
       text: trimmed,
       createdAt: new Date().toISOString(),

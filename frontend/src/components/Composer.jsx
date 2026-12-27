@@ -66,7 +66,7 @@ export default function Composer({ onPosted }) {
           onClick={() => requireLogin() && setOpen(true)}
           sx={{ width: "100%", minHeight: 72, gap: 1.5, px: 2, justifyContent: "flex-start", textAlign: "left" }}
         >
-          {user && <UserAvatar username={user.username} />}
+          {user && <UserAvatar userId={user._id} username={user.username} />}
           <Typography color="textSecondary" sx={{ flex: 1 }}>What's on your mind?</Typography>
           <AddPhotoIcon color="secondary" />
         </ButtonBase>

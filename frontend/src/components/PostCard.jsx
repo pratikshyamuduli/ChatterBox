@@ -29,7 +29,7 @@ export default memo(function PostCard({ post, updatePost, openSheet }) {
         underline="none"
         sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 2, pt: 2, pb: 1.5 }}
       >
-        <UserAvatar username={author.username} />
+        <UserAvatar userId={author._id} username={author.username} />
         <Box sx={{ minWidth: 0 }}>
           <Typography noWrap sx={{ fontWeight: 700, lineHeight: 1.3 }}>{author.username}</Typography>
           <Typography
