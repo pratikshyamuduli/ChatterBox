@@ -15,6 +15,8 @@ A mini social app. Sign up, share text or photos, like and comment on posts, and
 
 On the login page, **Use demo account** fills these in for you. You can also read the feed without logging in.
 
+The demo account can post, like, comment and chat. Its profile can't be edited, because everyone shares it.
+
 ## Features
 
 - Sign up and log in, and stay logged in after a refresh
@@ -25,8 +27,7 @@ On the login page, **Use demo account** fills these in for you. You can also rea
 - Double-tap an image to like it
 - Profiles with a photo, name, headline and bio, which the owner can edit
 - Crop, replace or remove a profile photo, shown everywhere in the app
-- "People to discover" row in the feed
-- Sign in with Google, or connect Google to an existing account
+- Suggested profiles: a "People to discover" row in the feed with recently active people
 - One-to-one chat with live messages, photos, replies, hearts and unsend
 - Typing dots, "Seen", unread counts and online status in chat
 - Light and dark mode, remembered between visits
@@ -78,7 +79,7 @@ You need Node.js 24, a MongoDB Atlas database and a Cloudinary account.
    ```
 2. In both `backend` and `frontend`, copy `.env.example` to `.env`.
 3. In `backend/.env`, fill in `MONGO_URI`, `JWT_SECRET` (any long random text) and `CLOUDINARY_URL`.
-   Google sign-in is optional: to turn it on, put the same client ID in `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (frontend).
+   Google sign-in is experimental and off by default. To try it, put the same client ID in `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (frontend).
 4. Start the backend:
    ```bash
    cd backend
@@ -102,8 +103,8 @@ Endpoints marked "Yes" need an `Authorization: Bearer <token>` header.
 | --- | --- | --- | --- |
 | POST | `/api/auth/signup` | No | Create an account and get a token |
 | POST | `/api/auth/login` | No | Log in and get a token |
-| POST | `/api/auth/google` | No | Log in or sign up with a Google token. New people also send a `username` |
-| POST | `/api/auth/google/connect` | Yes | Connect Google to my account |
+| POST | `/api/auth/google` | No | Off by default. Log in or sign up with a Google token. New people also send a `username` |
+| POST | `/api/auth/google/connect` | Yes | Off by default. Connect Google to my account |
 | GET | `/api/auth/me` | Yes | The logged-in user |
 | GET | `/api/posts?sort=&cursor=` | No | Feed. `sort` is `latest`, `liked` or `commented` |
 | POST | `/api/posts` | Yes | Create a post with `text`, an `image` file, or both |
@@ -131,11 +132,11 @@ Endpoints marked "Yes" need an `Authorization: Bearer <token>` header.
 - **Chat inside user documents.** Each person has their own copy of a conversation, limited to the last 100 messages. Opening a chat reads one document, and nobody can reach a conversation they are not part of. Every change updates both copies in one transaction, so they always match.
 - **Safe retries.** The app gives each message its id before sending. If a reply from the server gets lost and the message is sent again, the server recognises the id and doesn't save it twice.
 - **Photos looked up, not copied.** Posts, comments and chats store a person's id, not their photo. Each response adds the photos of everyone on that page, found with one query. A new photo then shows everywhere, even on old posts.
-- **Google accounts are never linked by email alone.** If the email already has a password account, the owner must log in and connect Google themselves.
 - **Cursor paging.** The app sends the id of the last post it has and gets the next 10 older ones. With page numbers, a new post would shift everything and cause repeats. "Most liked" and "Most commented" return the top 30 instead, because their order keeps changing.
 - **Instant likes.** The heart and count change before the server replies, and go back if the request fails. Extra taps are ignored while a request is running. The database also refuses a second like from the same person.
 - **Mobile-first phone frame.** The app is designed for a phone screen. At 768px and wider, the same app sits inside a phone outline next to a side panel, so there is only one layout to build and test.
 
 ## Future work
 
+- Google sign-in: the code is in place, but it is turned off until it has been tested with real Google accounts
 - An Android app built from the same code
