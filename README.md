@@ -23,7 +23,10 @@ On the login page, **Use demo account** fills these in for you. You can also rea
 - Likes and comments that appear instantly, and are undone if the server fails
 - See the usernames of people who liked or commented
 - Double-tap an image to like it
-- Public profiles with join date, post count and posts
+- Profiles with a photo, name, headline and bio, which the owner can edit
+- Crop, replace or remove a profile photo, shown everywhere in the app
+- "People to discover" row in the feed
+- Sign in with Google, or connect Google to an existing account
 - One-to-one chat with live messages, photos, replies, hearts and unsend
 - Typing dots, "Seen", unread counts and online status in chat
 - Light and dark mode, remembered between visits
@@ -34,7 +37,7 @@ On the login page, **Use demo account** fills these in for you. You can also rea
 | Part | Tools |
 | --- | --- |
 | Frontend | React (Vite, JavaScript), Material UI, Motion, React Router, Axios, Socket.IO client |
-| Backend | Node.js, Express, Mongoose, JSON Web Tokens, bcryptjs, Multer, Socket.IO |
+| Backend | Node.js, Express, Mongoose, JSON Web Tokens, bcryptjs, Multer, Socket.IO, google-auth-library |
 | Storage | MongoDB Atlas for data, Cloudinary for images |
 | Hosting | Vercel for the frontend, Render for the backend |
 
@@ -49,6 +52,8 @@ backend/
     services.js  feed paging, likes and saving messages
     chatQueries.js  reading and changing conversations
     realtime.js  live updates with Socket.IO
+    people.js    profile photos and what others may see
+    google.js    checks Google sign-in tokens
     ...          auth, validation, uploads, rate limit, errors
 frontend/
   public/        logo and app icons
@@ -73,6 +78,7 @@ You need Node.js 24, a MongoDB Atlas database and a Cloudinary account.
    ```
 2. In both `backend` and `frontend`, copy `.env.example` to `.env`.
 3. In `backend/.env`, fill in `MONGO_URI`, `JWT_SECRET` (any long random text) and `CLOUDINARY_URL`.
+   Google sign-in is optional: to turn it on, put the same client ID in `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (frontend).
 4. Start the backend:
    ```bash
    cd backend
@@ -96,6 +102,8 @@ Endpoints marked "Yes" need an `Authorization: Bearer <token>` header.
 | --- | --- | --- | --- |
 | POST | `/api/auth/signup` | No | Create an account and get a token |
 | POST | `/api/auth/login` | No | Log in and get a token |
+| POST | `/api/auth/google` | No | Log in or sign up with a Google token. New people also send a `username` |
+| POST | `/api/auth/google/connect` | Yes | Connect Google to my account |
 | GET | `/api/auth/me` | Yes | The logged-in user |
 | GET | `/api/posts?sort=&cursor=` | No | Feed. `sort` is `latest`, `liked` or `commented` |
 | POST | `/api/posts` | Yes | Create a post with `text`, an `image` file, or both |
@@ -103,7 +111,9 @@ Endpoints marked "Yes" need an `Authorization: Bearer <token>` header.
 | DELETE | `/api/posts/:id/like` | Yes | Remove a like |
 | GET | `/api/posts/:id/comments` | No | Comments on a post |
 | POST | `/api/posts/:id/comments` | Yes | Add a comment |
+| GET | `/api/users/suggested` | No | Up to 8 recently active people |
 | GET | `/api/users/:id` | No | Public profile |
+| PATCH | `/api/users/:id` | Yes | Edit my profile: `name`, `headline`, `bio`, an `image` file or `removePhoto` |
 | GET | `/api/users/:id/posts?cursor=` | No | One user's posts |
 | GET | `/api/users?search=` | Yes | Find people by username |
 | GET | `/api/chat` | Yes | My conversations |
@@ -120,6 +130,8 @@ Endpoints marked "Yes" need an `Authorization: Bearer <token>` header.
 - **Two collections.** The database has only `users` and `posts`. Likes and comments live inside their post, so one read returns the post with its likes and counts. Each like or comment changes the list and its count in a single update, so the two can't disagree.
 - **Chat inside user documents.** Each person has their own copy of a conversation, limited to the last 100 messages. Opening a chat reads one document, and nobody can reach a conversation they are not part of. Every change updates both copies in one transaction, so they always match.
 - **Safe retries.** The app gives each message its id before sending. If a reply from the server gets lost and the message is sent again, the server recognises the id and doesn't save it twice.
+- **Photos looked up, not copied.** Posts, comments and chats store a person's id, not their photo. Each response adds the photos of everyone on that page, found with one query. A new photo then shows everywhere, even on old posts.
+- **Google accounts are never linked by email alone.** If the email already has a password account, the owner must log in and connect Google themselves.
 - **Cursor paging.** The app sends the id of the last post it has and gets the next 10 older ones. With page numbers, a new post would shift everything and cause repeats. "Most liked" and "Most commented" return the top 30 instead, because their order keeps changing.
 - **Instant likes.** The heart and count change before the server replies, and go back if the request fails. Extra taps are ignored while a request is running. The database also refuses a second like from the same person.
 - **Mobile-first phone frame.** The app is designed for a phone screen. At 768px and wider, the same app sits inside a phone outline next to a side panel, so there is only one layout to build and test.
