@@ -1,4 +1,4 @@
-import AuthForm from "../components/AuthForm.jsx";
+import AuthPage from "../components/AuthPage.jsx";
 import { DEMO } from "../config.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { validateEmail, validatePassword } from "../utils/validate.js";
@@ -11,7 +11,7 @@ const FIELDS = [
 export default function LoginPage() {
   const { login } = useAuth();
   return (
-    <AuthForm
+    <AuthPage
       title="Welcome back"
       fields={FIELDS}
       submitLabel="Log in"
