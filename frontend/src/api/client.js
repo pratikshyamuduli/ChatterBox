@@ -1,15 +1,17 @@
 import axios from "axios";
 
-const server = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+export const SERVER_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export const api = axios.create({
-  baseURL: `${server}/api`,
+  baseURL: `${SERVER_URL}/api`,
   timeout: 90_000, // Render's free plan can take about a minute to wake up
 });
 
 // AuthContext keeps these two up to date, so this file doesn't need to know about React.
 const auth = { token: null, onExpired: () => {} };
 export const setAuthToken = (token) => (auth.token = token);
+export const getAuthToken = () => auth.token;
+export const expireSession = () => auth.onExpired(); // used when the live connection is refused
 export const setExpiredHandler = (handler) => (auth.onExpired = handler);
 
 // Before every request: attach the token if there is one.

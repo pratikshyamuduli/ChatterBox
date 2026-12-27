@@ -16,4 +16,9 @@ export function timeAgo(value) {
 export const countLabel = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 // Cloudinary makes a smaller, modern version of the image when we ask for it in the address.
-export const feedImage = (url) => url.replace("/upload/", "/upload/c_limit,w_900,f_auto,q_auto/");
+export const feedImage = (url) => sizedImage(url, 900);
+export const fullImage = (url) => sizedImage(url, 1600);
+
+function sizedImage(url, width) {
+  return url.replace("/upload/", `/upload/c_limit,w_${width},f_auto,q_auto/`);
+}
