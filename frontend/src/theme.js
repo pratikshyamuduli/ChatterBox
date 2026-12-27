@@ -6,6 +6,7 @@ const YELLOW = "#FFC21A";
 // primary   = yellow buttons and the active tab, always with dark text
 // secondary = links and small highlights (amber in light mode, because yellow on white is unreadable)
 // like      = the heart
+// frame     = the phone outline on wide screens
 const light = {
   background: { default: "#FFFCF2", paper: "#FFFFFF" },
   text: { primary: INK, secondary: "#6B5F47" },
@@ -13,6 +14,7 @@ const light = {
   primary: { main: YELLOW, contrastText: INK },
   secondary: { main: "#B45309", contrastText: "#FFFFFF" },
   like: { main: "#E5484D" },
+  frame: { main: INK },
 };
 
 const dark = {
@@ -22,6 +24,7 @@ const dark = {
   primary: { main: YELLOW, contrastText: INK },
   secondary: { main: YELLOW, contrastText: INK },
   like: { main: "#FF6369" },
+  frame: { main: "#3D3119" },
 };
 
 export const theme = createTheme({
@@ -36,6 +39,30 @@ export const theme = createTheme({
     button: { textTransform: "none", fontWeight: 700 },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        // Motion respects "reduce motion" by itself. This does the same for Material UI.
+        "@media (prefers-reduced-motion: reduce)": {
+          "*, *::before, *::after": {
+            animationDuration: "0.01ms !important",
+            animationIterationCount: "1 !important",
+            transitionDuration: "0.01ms !important",
+          },
+        },
+      },
+    },
+    MuiTextField: { defaultProps: { color: "secondary", fullWidth: true } }, // yellow labels are unreadable on white
+    MuiChip: { styleOverrides: { root: { height: 44, borderRadius: 22, fontWeight: 600 } } },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          backgroundColor: theme.vars.palette.text.primary,
+          color: theme.vars.palette.background.default,
+          borderRadius: 12,
+          boxShadow: "none",
+        }),
+      },
+    },
     MuiCard: {
       defaultProps: { variant: "outlined" },
       styleOverrides: { root: { borderRadius: 16 } },
