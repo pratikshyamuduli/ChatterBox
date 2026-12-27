@@ -19,10 +19,15 @@ export function sendTo(userId, event, data) {
 
 export const isOnline = (userId) => Boolean(io?.sockets.adapter.rooms.has(roomOf(userId)));
 
-// Called after a first message, so typing and online updates work without reconnecting.
+// Called after every message. For a new conversation it introduces the two people to each other,
+// so typing and the online dot work at once, without reconnecting.
 export function rememberPeers(a, b) {
-  peersOf.get(String(a))?.add(String(b));
-  peersOf.get(String(b))?.add(String(a));
+  for (const [userId, peerId] of [[String(a), String(b)], [String(b), String(a)]]) {
+    const peers = peersOf.get(userId);
+    if (!peers || peers.has(peerId)) continue;
+    peers.add(peerId);
+    sendTo(userId, "presence", { userId: peerId, online: isOnline(peerId) });
+  }
 }
 
 function announce(userId, online) {
