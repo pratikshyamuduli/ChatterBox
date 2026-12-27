@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <!-- The app name and description are filled in from src/config.js by vite.config.js -->
     <title>%APP_NAME%</title>
     <meta name="description" content="%APP_TAGLINE%" />
@@ -12,6 +12,21 @@
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <style>
+      html { background: #fffcf2; }
+      html[data-dark] { background: #171309; }
+    </style>
+    <script>
+      // Pick dark or light before anything is drawn, so a refresh never flashes the wrong colour.
+      // "mui-mode" is where Material UI remembers the choice.
+      (function () {
+        var mode = null;
+        try { mode = localStorage.getItem("mui-mode"); } catch (e) {}
+        var prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = mode === "dark" || (mode !== "light" && prefersDark);
+        document.documentElement.setAttribute(dark ? "data-dark" : "data-light", "");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
