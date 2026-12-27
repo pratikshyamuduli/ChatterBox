@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Chip, Stack } from "@mui/material";
 import Composer from "../components/Composer.jsx";
+import DiscoverRow from "../components/profile/DiscoverRow.jsx";
 import PostList from "../components/PostList.jsx";
 import { usePosts } from "../hooks/usePosts.js";
 import { useScroller } from "../layout/frameContext.js";
@@ -49,7 +50,12 @@ export default function FeedPage() {
           );
         })}
       </Stack>
-      <PostList list={list} emptyTitle="Nothing here yet" emptyText="Be the first to share a thought or a photo." />
+      <PostList
+        list={list}
+        emptyTitle="Nothing here yet"
+        emptyText="Be the first to share a thought or a photo."
+        extra={<DiscoverRow />}
+      />
     </>
   );
 }

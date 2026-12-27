@@ -19,6 +19,12 @@ export const countLabel = (count, word) => `${count} ${word}${count === 1 ? "" :
 export const feedImage = (url) => sizedImage(url, 900);
 export const fullImage = (url) => sizedImage(url, 1600);
 
+// Square photos at twice the size on screen, so they stay sharp on phones. Only two sizes, so they are cached well.
+export function avatarImage(url, size) {
+  const pixels = size > 48 ? 192 : 96;
+  return url.replace("/upload/", `/upload/c_fill,w_${pixels},h_${pixels},f_auto,q_auto/`);
+}
+
 function sizedImage(url, width) {
   return url.replace("/upload/", `/upload/c_limit,w_${width},f_auto,q_auto/`);
 }

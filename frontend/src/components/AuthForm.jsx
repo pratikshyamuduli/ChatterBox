@@ -35,8 +35,9 @@ function Field({ field, value, error, onChange, onBlur }) {
 }
 
 // Shared by login and signup. Each field brings its own `validate` function that returns an error or "".
-// `demo` is optional: values that the "Use demo account" button fills in.
-export default function AuthForm({ title, fields, submitLabel, onSubmit, demo, switchText, switchLabel, switchTo }) {
+// Optional: `demo` fills in the demo account, `notice` is an error from outside the form,
+// `children` go below the buttons, and `onCancel` replaces the "switch" link.
+export default function AuthForm({ title, fields, submitLabel, onSubmit, demo, notice, onCancel, children, switchText, switchLabel, switchTo }) {
   const { user } = useAuth();
   const { state } = useLocation();
   const [values, setValues] = useState(() => Object.fromEntries(fields.map(({ name }) => [name, ""])));
@@ -70,7 +71,7 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, demo, s
             <Box component="img" src="/logo.svg" alt="" sx={{ width: 72, height: 72 }} />
             <Typography variant="h1" sx={{ textAlign: "center" }}>{title}</Typography>
           </Stack>
-          {serverError && <Alert severity="error" sx={{ mb: "12px !important" }}>{serverError}</Alert>}
+          {(serverError || notice) && <Alert severity="error" sx={{ mb: "12px !important" }}>{serverError || notice}</Alert>}
           {fields.map((field) => (
             <Field
               key={field.name}
@@ -87,12 +88,16 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, demo, s
             <Button color="secondary" disabled={isSending} onClick={() => setValues(demo)}>Use demo account</Button>
           )}
           {isSending && <WakingNotice />}
-          <Typography sx={{ textAlign: "center", pt: 1 }}>
-            {switchText}{" "}
-            <Link component={RouterLink} to={switchTo} state={state} replace sx={{ fontWeight: 700, display: "inline-block", py: 1.25 }}>
-              {switchLabel}
-            </Link>
-          </Typography>
+          {children}
+          {onCancel && <Button color="secondary" disabled={isSending} onClick={onCancel}>Cancel</Button>}
+          {switchTo && (
+            <Typography sx={{ textAlign: "center", pt: 1 }}>
+              {switchText}{" "}
+              <Link component={RouterLink} to={switchTo} state={state} replace sx={{ fontWeight: 700, display: "inline-block", py: 1.25 }}>
+                {switchLabel}
+              </Link>
+            </Typography>
+          )}
         </Stack>
       </Box>
     </>

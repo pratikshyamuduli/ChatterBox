@@ -17,7 +17,7 @@ function ChatRow({ thread, isOnline, isTyping, myId }) {
   const weight = unread ? 700 : 400;
   return (
     <ListItemButton component={Link} to={`/chat/${peer._id}`} divider sx={{ gap: 1.5, minHeight: 72 }}>
-      <UserAvatar username={peer.username} size={44} online={isOnline} />
+      <UserAvatar userId={peer._id} username={peer.username} size={44} online={isOnline} />
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: "baseline" }}>
           <Typography noWrap sx={{ flex: 1, fontWeight: 700 }}>{peer.username}</Typography>

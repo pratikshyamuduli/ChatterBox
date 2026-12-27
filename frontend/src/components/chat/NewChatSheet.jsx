@@ -54,8 +54,8 @@ function PeopleSearch({ onClose }) {
       <List sx={{ overflowY: "auto", overscrollBehavior: "contain" }}>
         {users.map((person) => (
           <ListItemButton key={person._id} component={Link} to={`/chat/${person._id}`} onClick={onClose} sx={{ gap: 1.5 }}>
-            <UserAvatar username={person.username} />
-            <ListItemText primary={person.username} />
+            <UserAvatar userId={person._id} username={person.username} />
+            <ListItemText primary={person.username} secondary={person.name} slotProps={{ primary: { noWrap: true }, secondary: { noWrap: true } }} />
           </ListItemButton>
         ))}
       </List>

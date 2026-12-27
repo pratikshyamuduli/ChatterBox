@@ -12,7 +12,7 @@ export default function LikesSheet({ post, open, onClose }) {
       <List sx={{ overflowY: "auto", overscrollBehavior: "contain" }}>
         {likes.map((like) => (
           <ListItemButton key={like.user} component={Link} to={`/u/${like.user}`} onClick={onClose} sx={{ gap: 1.5 }}>
-            <UserAvatar username={like.username} size={36} />
+            <UserAvatar userId={like.user} username={like.username} size={36} />
             <ListItemText primary={like.username} />
           </ListItemButton>
         ))}

@@ -6,6 +6,13 @@ export function getTopPosts(countField, limit = 30) {
   return Post.find().sort({ [countField]: -1, _id: -1 }).limit(limit).select("-comments").lean();
 }
 
+// The people who posted most recently, without repeats. Only the last 200 posts are checked,
+// so this stays fast however many posts there are.
+export async function getRecentAuthorIds() {
+  const posts = await Post.find().sort({ _id: -1 }).limit(200).select("author._id").lean();
+  return [...new Set(posts.map((post) => String(post.author._id)))];
+}
+
 // One person's posts, paged the same way as getFeed
 export async function getUserPosts(userId, cursor, limit = 10) {
   const filter = { "author._id": userId };

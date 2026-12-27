@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Box, Button, Stack } from "@mui/material";
 import { motion, useReducedMotion } from "motion/react";
 import { useScroller } from "../layout/frameContext.js";
@@ -32,8 +32,11 @@ function LoadMoreLine({ onVisible }) {
   return <div ref={lineRef} style={{ height: 1 }} />;
 }
 
+const EXTRA_AFTER = 3;
+
 // Draws whatever usePosts returns: loading, error, empty or the posts themselves.
-export default function PostList({ list, emptyTitle, emptyText }) {
+// `extra` is shown after the third post, or at the end of a shorter list.
+export default function PostList({ list, emptyTitle, emptyText, extra = null }) {
   const { status, posts, nextCursor, entrance, error, loadMore, retry, updatePost } = list;
   const reduceMotion = useReducedMotion();
   // One pair of sheets for the whole list. The post id stays while a sheet slides away.
@@ -59,17 +62,20 @@ export default function PostList({ list, emptyTitle, emptyText }) {
     <>
       {posts.length === 0 && <Message title={emptyTitle} text={emptyText} />}
       {posts.map((post, index) => (
-        <motion.div
-          key={post._id}
-          initial={reduceMotion ? false : getEntrance(post, entrance)}
-          animate={{ opacity: 1, height: "auto", y: 0 }}
-          transition={post.isNew ? { duration: 0.28, delay: 0.15 } : { duration: 0.2, delay: Math.min(index, 3) * 0.03 }}
-        >
-          <Box sx={{ pb: 1.5 }}>
-            <PostCard post={post} updatePost={updatePost} openSheet={openSheet} />
-          </Box>
-        </motion.div>
+        <Fragment key={post._id}>
+          {index === EXTRA_AFTER && extra}
+          <motion.div
+            initial={reduceMotion ? false : getEntrance(post, entrance)}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            transition={post.isNew ? { duration: 0.28, delay: 0.15 } : { duration: 0.2, delay: Math.min(index, 3) * 0.03 }}
+          >
+            <Box sx={{ pb: 1.5 }}>
+              <PostCard post={post} updatePost={updatePost} openSheet={openSheet} />
+            </Box>
+          </motion.div>
+        </Fragment>
       ))}
+      {posts.length <= EXTRA_AFTER && extra}
 
       {status === "loadingMore" && <PostSkeleton />}
       {status === "moreError" && (

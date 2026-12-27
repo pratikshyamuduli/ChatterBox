@@ -1,13 +1,20 @@
 import { Avatar, Box } from "@mui/material";
+import { useAvatar } from "../api/avatars.js";
+import { avatarImage } from "../utils/format.js";
 
 const COLOURS = ["#FFE59A", "#FFC21A", "#F0A92B"]; // the three sides of the logo's cube
 
-// The same name always gets the same colour.
-export default function UserAvatar({ username, size = 40, online = false }) {
+// The person's photo, or their initial when there is no photo or it can't be loaded.
+// `src` is only for previewing a photo that is not saved yet.
+export default function UserAvatar({ userId, username, size = 40, online = false, src }) {
+  const saved = useAvatar(userId);
+  const photo = src ?? (saved && avatarImage(saved, size));
   const sum = [...username].reduce((total, letter) => total + letter.charCodeAt(0), 0);
   const avatar = (
     <Avatar
       aria-hidden
+      src={photo || undefined}
+      slotProps={{ img: { alt: "", draggable: false } }}
       sx={{ width: size, height: size, fontSize: size * 0.42, fontWeight: 700, color: "#241C0C", bgcolor: COLOURS[sum % 3] }}
     >
       {username[0].toUpperCase()}

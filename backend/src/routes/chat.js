@@ -3,6 +3,7 @@ import { requireAuth } from "../auth.js";
 import { findMessage, findThread, getChatList, markRead, setHeart, unsendMessage } from "../chatQueries.js";
 import { HttpError } from "../errors.js";
 import { User } from "../models.js";
+import { avatarsOf, findAvatars } from "../people.js";
 import { rateLimit } from "../rateLimit.js";
 import { isOnline, rememberPeers, sendTo } from "../realtime.js";
 import { saveMessage } from "../services.js";
@@ -17,7 +18,7 @@ chatRouter.param("messageId", checkIdParam);
 chatRouter.param("userId", async (req, res, next, userId) => {
   readId(userId);
   if (userId.toLowerCase() === String(req.me._id)) throw new HttpError(400, "You can't message yourself");
-  req.peer = await User.findById(userId).select("username").lean();
+  req.peer = await User.findById(userId).select("username avatarUrl").lean();
   if (!req.peer) throw new HttpError(404, "This user does not exist");
   next();
 });
@@ -30,15 +31,20 @@ const sendLimit = rateLimit({
   message: "You're sending messages too fast. Please wait a moment.",
 });
 
+const toPeer = ({ _id, username, avatarUrl }) => ({ _id, username, avatarUrl });
+
 // Each side gets the same message, labelled with the person on the other end.
 function tellBoth(event, me, peer, message) {
-  sendTo(peer._id, event, { peer: { _id: me._id, username: me.username }, message });
-  sendTo(me._id, event, { peer, message });
+  sendTo(peer._id, event, { peer: toPeer(me), message });
+  sendTo(me._id, event, { peer: toPeer(peer), message });
 }
 
 chatRouter.get("/", async (req, res) => {
   const threads = await getChatList(req.me._id);
-  res.json({ threads: threads.map((thread) => ({ ...thread, online: isOnline(thread.peer._id) })) });
+  res.json({
+    threads: threads.map((thread) => ({ ...thread, online: isOnline(thread.peer._id) })),
+    avatars: await findAvatars(threads.map((thread) => thread.peer._id)),
+  });
 });
 
 chatRouter.get("/:userId", async (req, res) => {
@@ -49,6 +55,7 @@ chatRouter.get("/:userId", async (req, res) => {
     messages: thread?.messages ?? [],
     unread: thread?.unread ?? 0,
     peerReadAt: thread?.peerReadAt ?? null,
+    avatars: avatarsOf([req.peer]),
   });
 });
 
@@ -102,7 +109,7 @@ chatRouter.delete("/:userId/messages/:messageId", async (req, res) => {
   const { me, peer } = req;
   const { message, imageUrl, wasUnread } = await unsendMessage(me._id, peer._id, req.params.messageId);
   // wasUnread lets the other person's badge go down by one
-  sendTo(peer._id, "messageChanged", { peer: { _id: me._id, username: me.username }, message, wasUnread });
+  sendTo(peer._id, "messageChanged", { peer: toPeer(me), message, wasUnread });
   sendTo(me._id, "messageChanged", { peer, message });
   res.json({ message });
   if (imageUrl) await deleteImageByUrl(imageUrl);

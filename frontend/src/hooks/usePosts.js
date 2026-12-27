@@ -23,7 +23,16 @@ export function usePosts(path, sort) {
     api
       .get(path, { params: { sort }, signal: controller.signal })
       .then(({ data }) => {
-        setList({ ...LOADING, ...data, status: "ready", entrance: introPlayed ? "none" : "fade" });
+        const entrance = introPlayed ? "none" : "fade";
+        const loaded = new Set(data.posts.map((post) => post._id));
+        // A post I shared while this was loading may be missing from the answer, so keep it on top.
+        setList((old) => ({
+          ...LOADING,
+          ...data,
+          posts: [...old.posts.filter((post) => !loaded.has(post._id)), ...data.posts],
+          status: "ready",
+          entrance,
+        }));
         introPlayed = true;
       })
       .catch((error) => {

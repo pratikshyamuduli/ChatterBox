@@ -30,7 +30,7 @@ function Header({ peer, isOnline }) {
       <IconButton component={RouterLink} to="/chat" color="inherit" aria-label="Back to chats"><BackIcon /></IconButton>
       {peer ? (
         <Link component={RouterLink} to={`/u/${peer._id}`} color="inherit" underline="none" sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flex: 1, minHeight: 44 }}>
-          <UserAvatar username={peer.username} size={36} online={isOnline} />
+          <UserAvatar userId={peer._id} username={peer.username} size={36} online={isOnline} />
           <Box sx={{ minWidth: 0 }}>
             <Typography component="h1" noWrap sx={{ fontWeight: 700, lineHeight: 1.3 }}>{peer.username}</Typography>
             {isOnline && <Typography variant="caption" color="textSecondary" component="p">Online</Typography>}
