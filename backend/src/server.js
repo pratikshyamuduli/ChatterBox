@@ -1,7 +1,13 @@
 import http from "node:http";
 import { app } from "./app.js";
-import { PORT } from "./config.js";
+import { JWT_SECRET, PORT } from "./config.js";
 import { connectDb } from "./db.js";
+
+// Without a secret nobody could log in, so stop now with a clear reason.
+if (!JWT_SECRET) {
+  console.error("JWT_SECRET is empty. Add it to backend/.env or the Render dashboard.");
+  process.exit(1);
+}
 
 // A plain HTTP server (instead of app.listen) so Socket.IO can share it in the chat stage.
 const server = http.createServer(app);

@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(import.meta.dirname, "../.env"), quiet: true });
 
 export const PORT = process.env.PORT || 5000;
 export const MONGO_URI = process.env.MONGO_URI || "";
+export const JWT_SECRET = process.env.JWT_SECRET || "";
 
 // "https://a.com/, http://b.com" -> ["https://a.com", "http://b.com"]
 // Browsers send origins without a trailing slash, so we remove it to avoid a mismatch.

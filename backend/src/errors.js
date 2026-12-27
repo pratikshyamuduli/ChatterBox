@@ -20,11 +20,17 @@ function describe(err) {
   return [500, "Something went wrong. Please try again."];
 }
 
+// Database errors can mention the server address, so only their type is logged.
+function logError(err) {
+  if (/^Mongo/.test(err.name)) console.error("Database error:", err.name, err.code ?? "");
+  else console.error(err);
+}
+
 // Express knows this is an error handler because it takes four arguments.
 // Express 5 also sends errors from async routes here, so routes need no try/catch.
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   const [status, message] = describe(err);
-  if (status >= 500) console.error(err); // details stay on the server, never sent to the client
+  if (status >= 500) logError(err); // details stay on the server, never sent to the client
   res.status(status).json({ message });
 }
