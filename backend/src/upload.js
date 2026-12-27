@@ -37,14 +37,17 @@ export function readImage(req, res, next) {
   });
 }
 
-export function uploadImage(buffer) {
+// Shrinks huge photos. Re-encoding also drops hidden data such as GPS location.
+const POST_SIZE = { width: 1600, height: 1600, crop: "limit" };
+export const AVATAR_SIZE = { width: 640, height: 640, crop: "fill" }; // always square
+
+export function uploadImage(buffer, transformation = POST_SIZE) {
   return new Promise((resolve, reject) => {
     const options = {
       folder: "chatterbox",
       resource_type: "image",
       timeout: 60_000,
-      // Shrinks huge photos. Re-encoding also drops hidden data such as GPS location.
-      transformation: { width: 1600, height: 1600, crop: "limit" },
+      transformation,
     };
     const stream = cloudinary.uploader.upload_stream(options, (err, result) => {
       if (!err) return resolve({ url: result.secure_url, publicId: result.public_id });

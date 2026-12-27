@@ -5,10 +5,16 @@ import { HttpError } from "./errors.js";
 
 export function readText(value, { max, label, required = false }) {
   if (value !== undefined && typeof value !== "string") throw new HttpError(400, `${label} must be text`);
-  const text = (value ?? "").trim();
+  // Forms with files send each line break as two characters. Count and store it as one.
+  const text = (value ?? "").replace(/\r\n/g, "\n").trim();
   if (required && !text) throw new HttpError(400, `${label} can't be empty`);
   if (text.length > max) throw new HttpError(400, `${label} can be up to ${max} characters`);
   return text;
+}
+
+// For one-line fields: line breaks and repeated spaces become one space.
+export function readLine(value, options) {
+  return readText(typeof value === "string" ? value.replace(/\s+/g, " ") : value, options);
 }
 
 export function readUsername(value) {

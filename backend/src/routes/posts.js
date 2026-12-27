@@ -3,6 +3,7 @@ import { optionalAuth, requireAuth } from "../auth.js";
 import { HttpError } from "../errors.js";
 import { Post } from "../models.js";
 import { addComment, getTopPosts, toClientPost } from "../postQueries.js";
+import { findAvatars, peopleIn } from "../people.js";
 import { getFeed, setLike } from "../services.js";
 import { deleteImage, readImage, uploadImage } from "../upload.js";
 import { checkIdParam, readId, readText } from "../validate.js";
@@ -21,7 +22,11 @@ postsRouter.get("/", optionalAuth, async (req, res) => {
     page = { posts: await getTopPosts(TOP_SORTS[sort]), nextCursor: null };
   } else throw new HttpError(400, "Sort must be latest, liked or commented");
 
-  res.json({ posts: page.posts.map((post) => toClientPost(post, req.me)), nextCursor: page.nextCursor });
+  res.json({
+    posts: page.posts.map((post) => toClientPost(post, req.me)),
+    nextCursor: page.nextCursor,
+    avatars: await findAvatars(peopleIn(page.posts)),
+  });
 });
 
 // requireAuth comes before readImage, so guests can't make the server read big files.
@@ -43,7 +48,8 @@ postsRouter.post("/", requireAuth, readImage, async (req, res) => {
 const likeHandler = (liked) => async (req, res) => {
   const post = await setLike(req.params.id, req.me, liked);
   if (!post) throw new HttpError(404, POST_GONE);
-  res.json({ liked, likeCount: post.likeCount, likes: post.likes });
+  const avatars = await findAvatars(post.likes.map((like) => like.user));
+  res.json({ liked, likeCount: post.likeCount, likes: post.likes, avatars });
 };
 postsRouter.put("/:id/like", requireAuth, likeHandler(true));
 postsRouter.delete("/:id/like", requireAuth, likeHandler(false));
@@ -51,7 +57,8 @@ postsRouter.delete("/:id/like", requireAuth, likeHandler(false));
 postsRouter.get("/:id/comments", async (req, res) => {
   const post = await Post.findById(req.params.id).select("comments commentCount").lean();
   if (!post) throw new HttpError(404, POST_GONE);
-  res.json({ comments: post.comments, commentCount: post.commentCount });
+  const avatars = await findAvatars(post.comments.map((comment) => comment.user));
+  res.json({ comments: post.comments, commentCount: post.commentCount, avatars });
 });
 
 postsRouter.post("/:id/comments", requireAuth, async (req, res) => {
