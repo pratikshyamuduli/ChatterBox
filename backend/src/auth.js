@@ -17,7 +17,7 @@ export async function findUserByToken(token) {
     return null;
   }
   // Load the user every time, so a token stops working if the account is gone.
-  return User.findById(payload.sub).select("username email createdAt").lean();
+  return User.findById(payload.sub).select("username email createdAt name headline bio avatarUrl googleId").lean();
 }
 
 function findUser(req) {
