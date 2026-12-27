@@ -7,6 +7,7 @@ const YELLOW = "#FFC21A";
 // secondary = links and small highlights (amber in light mode, because yellow on white is unreadable)
 // like      = the heart
 // frame     = the phone outline on wide screens
+// online    = the small dot on an avatar
 const light = {
   background: { default: "#FFFCF2", paper: "#FFFFFF" },
   text: { primary: INK, secondary: "#6B5F47" },
@@ -15,6 +16,7 @@ const light = {
   secondary: { main: "#B45309", contrastText: "#FFFFFF" },
   like: { main: "#E5484D" },
   frame: { main: INK },
+  online: { main: "#2E9E5B" },
 };
 
 const dark = {
@@ -25,6 +27,7 @@ const dark = {
   secondary: { main: YELLOW, contrastText: INK },
   like: { main: "#FF6369" },
   frame: { main: "#3D3119" },
+  online: { main: "#4CC57F" },
 };
 
 export const theme = createTheme({

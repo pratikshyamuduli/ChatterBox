@@ -59,8 +59,14 @@ export function uploadImage(buffer) {
 // Never throws: a failed clean-up must not hide the error that caused it.
 export async function deleteImage(publicId) {
   try {
-    await cloudinary.uploader.destroy(publicId);
+    await cloudinary.uploader.destroy(publicId, { invalidate: true }); // also clear cached copies
   } catch (err) {
     console.error("Cloudinary clean-up failed:", err.http_code || err.name);
   }
+}
+
+// ".../upload/v123/chatterbox/abc.png" -> "chatterbox/abc"
+export async function deleteImageByUrl(url) {
+  const publicId = url?.match(/\/(chatterbox\/[^./]+)\.\w+$/)?.[1];
+  if (publicId) await deleteImage(publicId);
 }

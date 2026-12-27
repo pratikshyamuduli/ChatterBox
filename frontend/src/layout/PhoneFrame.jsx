@@ -2,14 +2,16 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import { Outlet } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext.jsx";
+import { ChatProvider } from "../context/ChatContext.jsx";
 import { ToastProvider } from "../context/ToastContext.jsx";
+import { useKeyboardHeight } from "../hooks/useKeyboardHeight.js";
 import { FrameContext } from "./frameContext.js";
 import SidePanel from "./SidePanel.jsx";
 
 const WIDE = "@media (min-width: 768px)";
 
 const pageStyles = {
-  height: "100dvh",
+  height: "var(--visible-height, 100dvh)",
   [WIDE]: { display: "flex", alignItems: "center", justifyContent: "center", gap: 7, px: 3 },
 };
 
@@ -35,6 +37,7 @@ const frameStyles = {
 
 export default function PhoneFrame() {
   const [frame, setFrame] = useState(null);
+  useKeyboardHeight();
   return (
     <Box sx={pageStyles}>
       <SidePanel />
@@ -42,7 +45,9 @@ export default function PhoneFrame() {
         <FrameContext value={frame}>
           <ToastProvider>
             <AuthProvider>
-              <Outlet />
+              <ChatProvider>
+                <Outlet />
+              </ChatProvider>
             </AuthProvider>
           </ToastProvider>
         </FrameContext>

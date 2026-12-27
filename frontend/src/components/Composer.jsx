@@ -1,45 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, Box, Button, ButtonBase, Card, IconButton, LinearProgress, Stack, TextField, Typography } from "@mui/material";
+import { useRef, useState } from "react";
+import { Alert, Box, Button, ButtonBase, Card, LinearProgress, Stack, TextField, Typography } from "@mui/material";
 import AddPhotoIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
-import CloseIcon from "@mui/icons-material/CloseRounded";
 import { api, getErrorMessage } from "../api/client.js";
 import { useAuth, useRequireLogin } from "../context/AuthContext.jsx";
 import { IMAGE_ACCEPT, validateImage } from "../utils/validate.js";
 import BottomSheet from "./BottomSheet.jsx";
+import ImagePreview from "./ImagePreview.jsx";
 import UserAvatar from "./UserAvatar.jsx";
 import WakingNotice from "./WakingNotice.jsx";
 
 const MAX_LENGTH = 1000;
-
-function ImagePreview({ file, onRemove, disabled }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl); // free the memory
-  }, [file]);
-
-  return (
-    <Box sx={{ position: "relative" }}>
-      {url && (
-        <Box
-          component="img"
-          src={url}
-          alt="Your selected image"
-          sx={{ display: "block", width: "100%", maxHeight: 240, objectFit: "cover", borderRadius: "12px" }}
-        />
-      )}
-      <IconButton
-        onClick={onRemove}
-        disabled={disabled}
-        aria-label="Remove image"
-        sx={{ position: "absolute", top: 8, right: 8, bgcolor: "background.paper", "&:hover": { bgcolor: "background.paper" } }}
-      >
-        <CloseIcon />
-      </IconButton>
-    </Box>
-  );
-}
 
 // The "What's on your mind?" box, and the sheet it opens.
 export default function Composer({ onPosted }) {

@@ -4,6 +4,7 @@ import { CLIENT_URLS } from "./config.js";
 import { isDbConnected } from "./db.js";
 import { errorHandler, notFound } from "./errors.js";
 import { authRouter } from "./routes/auth.js";
+import { chatRouter } from "./routes/chat.js";
 import { postsRouter } from "./routes/posts.js";
 import { usersRouter } from "./routes/users.js";
 
@@ -24,6 +25,7 @@ app.get("/health", (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/posts", postsRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/chat", chatRouter);
 
 // These two must stay last: they catch whatever the routes above did not handle.
 app.use(notFound);

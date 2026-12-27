@@ -3,9 +3,20 @@ import mongoose from "mongoose";
 const { Schema, model } = mongoose;
 const id = Schema.Types.ObjectId;
 
-const message = new Schema({ from: id, text: String, at: Date }, { _id: false });
+const reply = new Schema({ _id: id, preview: String }, { _id: false });
+const message = new Schema({
+  _id: id, // the same in both people's copies
+  from: id,
+  text: { type: String, maxlength: 1000, default: "" },
+  imageUrl: { type: String, default: "" },
+  replyTo: { type: reply, default: undefined },
+  heartedBy: [id],
+  unsent: { type: Boolean, default: false },
+  at: Date,
+}, { _id: false });
 const thread = new Schema(
-  { peer: id, peerName: String, unread: { type: Number, default: 0 }, updatedAt: Date, messages: [message] },
+  { peer: id, peerName: String, unread: { type: Number, default: 0 }, updatedAt: Date, messages: [message],
+    peerReadAt: Date }, // when the other person last read this conversation
   { _id: false }
 );
 const userSchema = new Schema({
