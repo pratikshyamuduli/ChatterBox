@@ -1,6 +1,6 @@
 # ChatterBox
 
-A mini social app. Sign up, share text or photos, and like and comment on what other people post.
+A mini social app. Sign up, share text or photos, like and comment on posts, and chat one-to-one.
 
 - **Live app:** https://chatterbox-social.vercel.app
 - **API:** https://chatterbox-a8rd.onrender.com ([health check](https://chatterbox-a8rd.onrender.com/health))
@@ -24,6 +24,8 @@ On the login page, **Use demo account** fills these in for you. You can also rea
 - See the usernames of people who liked or commented
 - Double-tap an image to like it
 - Public profiles with join date, post count and posts
+- One-to-one chat with live messages, photos, replies, hearts and unsend
+- Typing dots, "Seen", unread counts and online status in chat
 - Light and dark mode, remembered between visits
 - Full screen on phones, and inside a phone frame on wider screens
 
@@ -31,8 +33,8 @@ On the login page, **Use demo account** fills these in for you. You can also rea
 
 | Part | Tools |
 | --- | --- |
-| Frontend | React (Vite, JavaScript), Material UI, Motion, React Router, Axios |
-| Backend | Node.js, Express, Mongoose, JSON Web Tokens, bcryptjs, Multer |
+| Frontend | React (Vite, JavaScript), Material UI, Motion, React Router, Axios, Socket.IO client |
+| Backend | Node.js, Express, Mongoose, JSON Web Tokens, bcryptjs, Multer, Socket.IO |
 | Storage | MongoDB Atlas for data, Cloudinary for images |
 | Hosting | Vercel for the frontend, Render for the backend |
 
@@ -42,19 +44,21 @@ On the login page, **Use demo account** fills these in for you. You can also rea
 backend/
   seed/          sample data and the script that adds it
   src/
-    routes/      auth, posts and users endpoints
+    routes/      auth, posts, users and chat endpoints
     models.js    the two collections: users and posts
-    services.js  feed paging and likes
+    services.js  feed paging, likes and saving messages
+    chatQueries.js  reading and changing conversations
+    realtime.js  live updates with Socket.IO
     ...          auth, validation, uploads, rate limit, errors
 frontend/
   public/        logo and app icons
   src/
     api/         API client and saved login
     components/  post card, composer, sheets, forms
-    context/     login state and messages
-    hooks/       post paging and instant likes
+    context/     login state, chat state and pop-up notices
+    hooks/       post paging, instant likes and chat gestures
     layout/      phone frame, side panel, top and bottom bars
-    pages/       feed, profile, login, signup
+    pages/       feed, chat, profile, login, signup
 logo/            original logo files
 ```
 
@@ -101,16 +105,25 @@ Endpoints marked "Yes" need an `Authorization: Bearer <token>` header.
 | POST | `/api/posts/:id/comments` | Yes | Add a comment |
 | GET | `/api/users/:id` | No | Public profile |
 | GET | `/api/users/:id/posts?cursor=` | No | One user's posts |
+| GET | `/api/users?search=` | Yes | Find people by username |
+| GET | `/api/chat` | Yes | My conversations |
+| GET | `/api/chat/:userId` | Yes | My conversation with one person |
+| POST | `/api/chat/:userId` | Yes | Send a message with `id`, `text`, an `image` file and `replyTo` |
+| POST | `/api/chat/:userId/read` | Yes | Mark their messages as read |
+| PUT | `/api/chat/:userId/messages/:messageId/heart` | Yes | Heart a message |
+| DELETE | `/api/chat/:userId/messages/:messageId/heart` | Yes | Remove a heart |
+| DELETE | `/api/chat/:userId/messages/:messageId` | Yes | Unsend my message |
 | GET | `/health` | No | Server and database status |
 
 ## Design decisions
 
 - **Two collections.** The database has only `users` and `posts`. Likes and comments live inside their post, so one read returns the post with its likes and counts. Each like or comment changes the list and its count in a single update, so the two can't disagree.
+- **Chat inside user documents.** Each person has their own copy of a conversation, limited to the last 100 messages. Opening a chat reads one document, and nobody can reach a conversation they are not part of. Every change updates both copies in one transaction, so they always match.
+- **Safe retries.** The app gives each message its id before sending. If a reply from the server gets lost and the message is sent again, the server recognises the id and doesn't save it twice.
 - **Cursor paging.** The app sends the id of the last post it has and gets the next 10 older ones. With page numbers, a new post would shift everything and cause repeats. "Most liked" and "Most commented" return the top 30 instead, because their order keeps changing.
 - **Instant likes.** The heart and count change before the server replies, and go back if the request fails. Extra taps are ignored while a request is running. The database also refuses a second like from the same person.
 - **Mobile-first phone frame.** The app is designed for a phone screen. At 768px and wider, the same app sits inside a phone outline next to a side panel, so there is only one layout to build and test.
 
 ## Future work
 
-- One-to-one chat
 - An Android app built from the same code
