@@ -1,8 +1,10 @@
+import { DEMO_EMAIL } from "../src/config.js";
+
 // Sample content for the seed script.
 // hoursAgo: when it was posted. likes and comments use the usernames below.
 
 // The password is public on purpose. It matches DEMO in frontend/src/config.js.
-export const DEMO = { username: "demo_user", email: "demo@example.com", password: "demo1234" };
+export const DEMO = { username: "demo_user", email: DEMO_EMAIL, password: "demo1234" };
 
 export const SAMPLE_USERNAMES = ["maya_draws", "arjun_runs", "lena_bakes", "theo_reads"];
 

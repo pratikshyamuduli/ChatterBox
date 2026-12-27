@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "./config.js";
+import { DEMO_EMAIL, JWT_SECRET } from "./config.js";
 import { HttpError } from "./errors.js";
 import { User } from "./models.js";
 
@@ -28,6 +28,15 @@ function findUser(req) {
 export async function requireAuth(req, res, next) {
   req.me = await findUser(req);
   if (!req.me) throw new HttpError(401, "Please log in to continue");
+  next();
+}
+
+// Everyone knows the demo password, so one visitor must not change the account for all the others.
+// Goes after requireAuth, and before anything is uploaded or saved.
+export function blockDemo(req, res, next) {
+  if (req.me.email === DEMO_EMAIL) {
+    throw new HttpError(403, "The demo account can't be edited. Create your own account to try this.");
+  }
   next();
 }
 

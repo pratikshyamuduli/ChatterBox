@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { optionalAuth, requireAuth } from "../auth.js";
+import { blockDemo, optionalAuth, requireAuth } from "../auth.js";
 import { HttpError } from "../errors.js";
 import { Post, User } from "../models.js";
 import { avatarsOf, findAvatars, peopleIn, PUBLIC_FIELDS, toCard, toOwnProfile } from "../people.js";
@@ -64,7 +64,7 @@ function checkOwner(req, res, next) {
   next();
 }
 
-usersRouter.patch("/:id", requireAuth, checkOwner, readImage, async (req, res) => {
+usersRouter.patch("/:id", requireAuth, checkOwner, blockDemo, readImage, async (req, res) => {
   const { removePhoto, ...body } = req.body ?? {};
   const changes = {};
   for (const [field, value] of Object.entries(body)) {

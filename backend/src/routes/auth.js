@@ -1,6 +1,6 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
-import { createToken, requireAuth } from "../auth.js";
+import { blockDemo, createToken, requireAuth } from "../auth.js";
 import { HttpError } from "../errors.js";
 import { verifyGoogleToken } from "../google.js";
 import { User } from "../models.js";
@@ -70,7 +70,7 @@ authRouter.post("/google", newLimiter(), async (req, res) => {
 });
 
 // Connect Google to the account I am logged in to.
-authRouter.post("/google/connect", requireAuth, newLimiter(), async (req, res) => {
+authRouter.post("/google/connect", requireAuth, blockDemo, newLimiter(), async (req, res) => {
   const { googleId } = await verifyGoogleToken(req.body?.credential);
   if (req.me.googleId && req.me.googleId !== googleId) {
     throw new HttpError(409, "Your account is already connected to a different Google account");

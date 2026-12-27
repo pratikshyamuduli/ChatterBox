@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, LinearProgress, Stack, TextField, Typography } from "@mui/material";
 import { api, getErrorMessage } from "../../api/client.js";
+import { DEMO } from "../../config.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { IMAGE_ACCEPT, validateImage } from "../../utils/validate.js";
@@ -129,10 +130,17 @@ function EditProfileForm({ onSaved, isSaving, setIsSaving }) {
 }
 
 export default function EditProfileSheet({ open, onClose, onSaved }) {
+  const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
+  // The server refuses this too. Saying it here first saves people from filling in the form.
+  const isDemo = user.email === DEMO.email;
   return (
     <BottomSheet open={open} onClose={() => !isSaving && onClose()} title="Edit profile">
-      <EditProfileForm onSaved={onSaved} isSaving={isSaving} setIsSaving={setIsSaving} />
+      {isDemo ? (
+        <Alert severity="info" sx={{ m: 2 }}>The demo account can't be edited. Create your own account to try this.</Alert>
+      ) : (
+        <EditProfileForm onSaved={onSaved} isSaving={isSaving} setIsSaving={setIsSaving} />
+      )}
     </BottomSheet>
   );
 }
