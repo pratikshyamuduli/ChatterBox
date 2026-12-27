@@ -1,5 +1,4 @@
 import { Box, ButtonBase, Stack, Typography } from "@mui/material";
-import ChatIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import FeedIcon from "@mui/icons-material/HomeOutlined";
 import ProfileIcon from "@mui/icons-material/PersonOutlineRounded";
 import { motion } from "motion/react";
@@ -7,7 +6,6 @@ import { Link, useLocation } from "react-router-dom";
 
 const TABS = [
   { to: "/", label: "Feed", Icon: FeedIcon },
-  { to: "/chat", label: "Chat", Icon: ChatIcon },
   { to: "/profile", label: "Profile", Icon: ProfileIcon },
 ];
 

@@ -2,7 +2,6 @@ import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import MainLayout from "./layout/MainLayout.jsx";
 import PhoneFrame from "./layout/PhoneFrame.jsx";
-import ChatPage from "./pages/ChatPage.jsx";
 import FeedPage from "./pages/FeedPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -35,7 +34,6 @@ export default function App() {
       <Route element={<PhoneFrame />}>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Feed />} />
-          <Route path="/chat" element={<ChatPage />} />
           <Route path="/profile" element={<MyProfile />} />
           <Route path="/u/:userId" element={<PublicProfile />} />
           <Route path="*" element={<NotFoundPage />} />

@@ -1,4 +1,5 @@
 import AuthForm from "../components/AuthForm.jsx";
+import { DEMO } from "../config.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { validateEmail, validatePassword } from "../utils/validate.js";
 
@@ -15,6 +16,7 @@ export default function LoginPage() {
       fields={FIELDS}
       submitLabel="Log in"
       onSubmit={login}
+      demo={DEMO}
       switchText="New here?"
       switchLabel="Create an account"
       switchTo="/signup"

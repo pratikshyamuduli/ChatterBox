@@ -35,7 +35,8 @@ function Field({ field, value, error, onChange, onBlur }) {
 }
 
 // Shared by login and signup. Each field brings its own `validate` function that returns an error or "".
-export default function AuthForm({ title, fields, submitLabel, onSubmit, switchText, switchLabel, switchTo }) {
+// `demo` is optional: values that the "Use demo account" button fills in.
+export default function AuthForm({ title, fields, submitLabel, onSubmit, demo, switchText, switchLabel, switchTo }) {
   const { user } = useAuth();
   const { state } = useLocation();
   const [values, setValues] = useState(() => Object.fromEntries(fields.map(({ name }) => [name, ""])));
@@ -82,6 +83,9 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, switchT
             />
           ))}
           <Button type="submit" variant="contained" size="large" loading={isSending}>{submitLabel}</Button>
+          {demo && (
+            <Button color="secondary" disabled={isSending} onClick={() => setValues(demo)}>Use demo account</Button>
+          )}
           {isSending && <WakingNotice />}
           <Typography sx={{ textAlign: "center", pt: 1 }}>
             {switchText}{" "}

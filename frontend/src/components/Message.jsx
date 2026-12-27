@@ -1,6 +1,6 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 
-// One friendly block for empty lists, errors and "coming next" screens.
+// One friendly block for empty lists and errors.
 export default function Message({ title, text, actionLabel, onAction, titleComponent = "h2" }) {
   return (
     <Stack spacing={1} sx={{ alignItems: "center", textAlign: "center", py: 5, px: 2 }}>

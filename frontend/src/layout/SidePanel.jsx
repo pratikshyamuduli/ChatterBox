@@ -1,7 +1,7 @@
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, Card, Stack, Typography } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/DownloadRounded";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { APP_NAME, APP_TAGLINE } from "../config.js";
+import { APP_NAME, APP_TAGLINE, DEMO } from "../config.js";
 
 const APK_URL = import.meta.env.VITE_APK_URL;
 const GITHUB_URL = import.meta.env.VITE_GITHUB_URL;
@@ -17,6 +17,11 @@ export default function SidePanel() {
       <Box component="img" src="/logo.svg" alt="" sx={{ width: 72, height: 72 }} />
       <Typography variant="h1" component="p">{APP_NAME}</Typography>
       <Typography color="textSecondary">{APP_TAGLINE}</Typography>
+      <Card sx={{ p: 2, width: "100%" }}>
+        <Typography sx={{ fontWeight: 700 }}>Try the demo account</Typography>
+        <Typography variant="body2">Email: {DEMO.email}</Typography>
+        <Typography variant="body2">Password: {DEMO.password}</Typography>
+      </Card>
       {APK_URL && (
         <Button variant="contained" href={APK_URL} startIcon={<DownloadIcon />}>
           Download APK
