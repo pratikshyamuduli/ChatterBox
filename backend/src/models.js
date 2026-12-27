@@ -28,5 +28,11 @@ postSchema.pre("validate", function () {
   if (!this.text && !this.imageUrl) this.invalidate("text", "Add some text or an image");
 });
 
+// Indexes: one for each way we list posts. "Latest" uses the built-in _id index,
+// and "unique" above already gives username and email their own.
+postSchema.index({ likeCount: -1, _id: -1 });
+postSchema.index({ commentCount: -1, _id: -1 });
+postSchema.index({ "author._id": 1, _id: -1 });
+
 export const User = model("User", userSchema);
 export const Post = model("Post", postSchema);
